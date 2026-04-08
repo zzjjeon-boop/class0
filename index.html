@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>삼각비 단위원 도구</title>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; background-color: #f8f9fa; margin: 0; padding: 20px; }
+        .controls { width: 100%; max-width: 400px; margin-bottom: 20px; padding: 15px; background: white; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); text-align: center; }
+        input { padding: 10px; width: 60%; border: 1px solid #ddd; border-radius: 6px; font-size: 16px; margin-bottom: 10px; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; }
+        canvas { background-color: white; border: 1px solid #eee; border-radius: 50%; max-width: 100%; height: auto; }
+        .result { margin-top: 15px; font-size: 1.1em; font-weight: bold; }
+        span { color: #e84118; border-bottom: 2px solid #e84118; }
+    </style>
+</head>
+<body>
+
+    <div class="controls">
+        <h3>삼각비 시각화</h3>
+        <input type="text" id="angleInput" placeholder="예: PI/3 또는 0.5" value="PI/6">
+        <button onclick="draw()">그리기</button>
+        <div class="result">
+            교점 좌표: <span id="coords">?</span>
+        </div>
+    </div>
+
+    <canvas id="circleCanvas" width="400" height="400"></canvas>
+
+    <script>
+        const canvas = document.getElementById('circleCanvas');
+        const ctx = canvas.getContext('2d');
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+        const radius = 160;
+
+        function getFraction(val) {
+            const absVal = Math.abs(val);
+            const sign = val < 0 ? "-" : "";
+            if (absVal < 0.01) return "0";
+            if (Math.abs(absVal - 0.5) < 0.01) return sign + "1/2";
+            if (Math.abs(absVal - Math.sqrt(2)/2) < 0.01) return sign + "√2/2";
+            if (Math.abs(absVal - Math.sqrt(3)/2) < 0.01) return sign + "√3/2";
+            if (Math.abs(absVal - 1) < 0.01) return sign + "1";
+            return val.toFixed(3);
+        }
+
+        function draw() {
+            let input = document.getElementById('angleInput').value;
+            input = input.replace(/PI/gi, Math.PI);
+            let angle;
+            try { angle = eval(input); } catch(e) { alert("입력 형식이 올바르지 않습니다."); return; }
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 축
+            ctx.strokeStyle = '#eee';
+            ctx.beginPath();
+            ctx.moveTo(0, centerY); ctx.lineTo(canvas.width, centerY);
+            ctx.moveTo(centerX, 0); ctx.lineTo(centerX, canvas.height);
+            ctx.stroke();
+
+            // 단위원
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+            ctx.stroke();
+
+            const x = Math.cos(angle);
+            const y = Math.sin(angle);
+            const targetX = centerX + x * radius;
+            const targetY = centerY - y * radius;
+
+            // 동경
+            ctx.strokeStyle = '#007bff';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.lineTo(targetX, targetY);
+            ctx.stroke();
+
+            // 교점
+            ctx.fillStyle = '#e84118';
+            ctx.beginPath();
+            ctx.arc(targetX, targetY, 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 결과 업데이트
+            document.getElementById('coords').innerText = `(${getFraction(x)}, ${getFraction(y)})`;
+        }
+
+        draw();
+    </script>
+</body>
+</html>
